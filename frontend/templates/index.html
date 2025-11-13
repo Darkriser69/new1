@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forensic Extractor Dashboard</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>Forensic Extractor</span>
+                </div>
+            </div>
+            
+            <div class="sidebar-menu">
+                <a href="#" class="menu-item active" data-page="settings">
+                    <i class="fas fa-plus"></i>
+                    <span>New Case</span>
+                </a>
+                <a href="#" class="menu-item" data-page="cases">
+                    <i class="fas fa-folder-open"></i>
+                    <span>Cases</span>
+                </a>
+                
+            </div>
+            
+            <div class="sidebar-footer">
+                <button class="btn btn-primary" id="newExtractionBtn">
+                    <i class="fas fa-plus"></i>
+                    New Extraction
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <h1 id="pageTitle">New Case</h1>
+                    <p id="pageSubtitle">Create a new forensic extraction case</p>
+                </div>
+                <div class="header-right">
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="page-content">
+
+                <!-- Cases Page -->
+                <div id="casesPage" class="page">
+                    <div class="page-header">
+                        <div class="page-title">
+                        </div>
+                        <div class="page-actions">
+                            <button class="btn btn-secondary" id="refreshCasesBtn">
+                                <i class="fas fa-sync-alt"></i>
+                                Refresh
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="cases-grid" id="casesGrid">
+                        <!-- Cases will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Case Details Page -->
+                <div id="caseDetailsPage" class="page">
+                    <div class="page-header">
+                        <div class="page-title">
+                            <button class="btn btn-secondary" id="backToCasesBtn">
+                                <i class="fas fa-arrow-left"></i>
+                                Back to Cases
+                            </button>
+                            <div>
+                                <h2 id="caseDetailsTitle">Case Details</h2>
+                                <p id="caseDetailsSubtitle">Detailed analysis of forensic artifacts</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="case-details-content">
+                        <div class="case-overview">
+                            <div class="case-info">
+                                <h3>Case Information</h3>
+                                <div class="info-grid" id="caseInfoGrid">
+                                    <!-- Case info will be loaded here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="case-tabs">
+                            <div class="tab-nav">
+                                <button class="tab-btn active" data-tab="artifacts">Artifacts</button>
+                                <button class="tab-btn" data-tab="timeline">Timeline</button>
+                                <button class="tab-btn" data-tab="suspicious">Suspicious Files</button>
+                                <button class="tab-btn" data-tab="deleted">Deleted Files</button>
+                            </div>
+
+                            <div class="tab-content">
+                                <div id="artifactsTab" class="tab-pane active">
+                                    <div class="artifact-categories" id="artifactCategories">
+                                        <!-- Artifact categories will be loaded here -->
+                                    </div>
+                                </div>
+
+                                <div id="timelineTab" class="tab-pane">
+                                    <div class="timeline-container" id="timelineContainer">
+                                        <!-- Timeline will be loaded here -->
+                                    </div>
+                                </div>
+
+                                <div id="suspiciousTab" class="tab-pane">
+                                    <div class="file-list" id="suspiciousFilesList">
+                                        <!-- Suspicious files will be loaded here -->
+                                    </div>
+                                </div>
+
+                                <div id="deletedTab" class="tab-pane">
+                                    <div class="file-list" id="deletedFilesList">
+                                        <!-- Deleted files will be loaded here -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                
+
+                <!-- New Case Page -->
+                <div id="settingsPage" class="page active">
+                    <div class="page-header">
+                        <div class="page-title">
+                        </div>
+                    </div>
+
+                    <div class="settings-content">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Extraction Settings</h3>
+                            </div>
+                            <div class="card-content">
+                                <form id="extractionForm">
+                                    <div class="form-group">
+                                        <label for="imagePath">Disk Image Path</label>
+                                        <div class="file-input-container">
+                                            <input type="text" id="imagePath" name="imagePath" value="{{ default_image_path }}" pattern=".*" required>
+                                            <button type="button" class="btn btn-secondary" id="selectImageBtn">
+                                                <i class="fas fa-folder-open"></i>
+                                                Browse
+                                            </button>
+                                        </div>
+                                        <input type="file" id="imageFileInput" accept="*/*" style="display: none;">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="caseId">Case ID</label>
+                                        <input type="text" id="caseId" name="caseId" placeholder="Enter case ID" pattern=".*" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="outputDir">Output Directory</label>
+                                        <input type="text" id="outputDir" name="outputDir" value="{{ default_output_dir }}" pattern=".*" readonly>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-play"></i>
+                                        Start Extraction
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Processing...</p>
+        </div>
+    </div>
+
+    <!-- Modal for file content -->
+    <div id="fileModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">File Content</h3>
+                <button class="modal-close" id="modalClose">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <pre id="modalContent"></pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for browsing folders -->
+    <div id="browseModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="browseModalTitle">Browse Folder</h3>
+                <button class="modal-close" id="browseModalClose">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="browseModalBody">
+                <!-- File and folder listings will be injected here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for delete confirmation -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Delete Case</h3>
+                <button class="modal-close" id="deleteModalClose">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="delete-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <p>Are you sure you want to delete the case <strong id="deleteCaseName"></strong>?</p>
+                    <p class="text-danger">This action cannot be undone. All case data, artifacts, and files will be permanently deleted.</p>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn btn-secondary" id="cancelDeleteBtn">Cancel</button>
+                    <button class="btn btn-danger" id="confirmDeleteBtn">
+                        <i class="fas fa-trash"></i>
+                        Delete Case
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification System -->
+    <div id="notificationContainer" class="notification-container"></div>
+
+    <!-- Report Modal -->
+    <div id="reportModal" class="modal">
+        <div class="modal-content" style="max-width: 980px;">
+            <div class="modal-header">
+                <h3 id="reportModalTitle">Case Report</h3>
+                <button class="modal-close" id="reportModalClose">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="reportSummary" class="mb-3"></div>
+                <div class="dashboard-grid mb-3">
+                    <div class="card">
+                        <div class="card-header"><h3>Artifacts Overview</h3></div>
+                        <div class="card-content">
+                            <canvas id="artifactBar"></canvas>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3>File Types</h3></div>
+                        <div class="card-content">
+                            <canvas id="filePie"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="card mb-3">
+                    <div class="card-header"><h3>Timeline</h3></div>
+                    <div class="card-content" id="timelineOverview"></div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3>Anomalies</h3></div>
+                    <div class="card-content" id="anomaliesList"></div>
+                </div>
+                <div class="mt-3" style="display:flex; gap: .5rem; justify-content:flex-end;">
+                    <button class="btn btn-secondary" id="downloadPdfBtn"><i class="fas fa-download"></i> Download PDF Report</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/report.js') }}"></script>
+</body>
+</html>

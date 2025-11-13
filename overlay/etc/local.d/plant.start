@@ -1,0 +1,4 @@
+#!/bin/sh
+# This script, run by Alpine's boot process, executes the main evidence planter script.
+# The ISO should be mounted at /media/cdrom by the time this runs.
+/media/cdrom/evidence_planter.sh &

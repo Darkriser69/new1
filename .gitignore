@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtualenv
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Project specific
+*.iso
+*.dd
+*.db
+final_iso/
+output/
+custom_alpine.iso
+forensic_image.dd
+script.iso
+forensic_reports.db
+fake_forensic_image.dd
+test_deleted_recovered.dd
+test_deleted_recovered.dd.sha256

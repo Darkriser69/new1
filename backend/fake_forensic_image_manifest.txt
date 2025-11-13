@@ -1,0 +1,1 @@
+4bbd3ef542ac5067a2ecca349e2a89f8f011424e8ec82f4cbfa3f648a0360328  fake_forensic_image.dd
